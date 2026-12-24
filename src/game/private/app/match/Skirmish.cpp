@@ -136,8 +136,8 @@ bool BuildSkirmish(SkirmishWorld &world, const std::string &mapPath, AIDifficult
 	ProductionQueue &workshopQueue = *world.workshopQueue;
 	UnitFactory &factory = *world.factory;
 
-	resources.AddIron(1000);
-	resources.AddOil(500);
+	resources.AddIron(800);
+	resources.AddOil(400);
 
 	const SkirmishSpots spots = SpotsForMap(mapPath);
 	MapData data;
