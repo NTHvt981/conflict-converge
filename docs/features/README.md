@@ -69,6 +69,8 @@ its key files, owning test suites, and the decisions that shaped it
   atlas/configs. Old `CCSV`/`CCPB` saves rejected.
 - [planned/grid-movement](planned/grid-movement.md) — multi-tile grid
   design: mostly superseded, arbitrary masks open.
+- [planned/post-measurement-followups](planned/post-measurement-followups.md) —
+  full-step perf test, fixed-step clock, economy trial; interpolation deferred.
 
 ## History
 
