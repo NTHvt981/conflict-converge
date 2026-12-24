@@ -14,6 +14,9 @@ splits at `EndMode2D`.
   VFX, economy edge events, economy tick, production pump, replay
   frames, construction/flash, retreat, commanders, minimap texture, and
   the outcome gate.
+- `Game` feeds frame time through `SimClock` and ticks `Simulation::Step`
+  in fixed 1/60 s steps (up to 4 per frame); the clock resets whenever
+  the Playing gate is closed or no match is active.
 - `PlayingInput::Dispatch` owns all gesture handling, held by `Game`.
 - `MenuScreens::Draw` owns the menu branch, held by `Game`.
 - Render: `Game::DrawWorld` + `Game::DrawHudAndOverlays`, split at
@@ -22,11 +25,12 @@ splits at `EndMode2D`.
 ## Key files
 
 - `src/game/public/core/Simulation.h` + `private/core/Simulation.cpp`.
+- `src/game/public/core/SimClock.h` + `private/core/SimClock.cpp`.
 - `src/game/public/core/PlayingInput.h` + `private/core/PlayingInput.cpp`.
 - `src/game/public/core/MenuScreens.h` + `private/core/MenuScreens.cpp`.
 - `src/game/public/core/Game.h` — ownership (`playingInput`,
   `menuScreens`).
-- Tests: `Simulation` suite; the e2e binary stays the wiring gate.
+- Tests: `Simulation` and `SimClock` suites; the e2e binary stays the wiring gate.
 
 ## Decisions
 

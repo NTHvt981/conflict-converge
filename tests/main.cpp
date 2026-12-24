@@ -23,6 +23,7 @@ void RunAreaRepairTests();
 void RunAttackGroundTests();
 void RunPingTests();
 void RunSimulationTests();
+void RunSimClockTests();
 void RunRetreatTests();
 void RunMovementTests();
 void RunShortcutTests();
@@ -108,6 +109,7 @@ const Suite kSuites[] = {
 	{ "AttackGround", RunAttackGroundTests },
 	{ "Ping", RunPingTests },
 	{ "Simulation", RunSimulationTests },
+	{ "SimClock", RunSimClockTests },
 	{ "Retreat", RunRetreatTests },
 	{ "Movement", RunMovementTests },
 	{ "Shortcut", RunShortcutTests },

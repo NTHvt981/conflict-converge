@@ -260,6 +260,7 @@ void Game::Update()
 
 	if (!worldActive_)
 	{
+		simClock_.Reset();
 		rmlUiHud_.Hide();
 		if (rmlUiMenus_.HandlesState())
 		{
@@ -288,10 +289,18 @@ void Game::Update()
 	if (menu_.state == MenuState::Playing && !menu_.ConfirmOpen() && !cheats_.CapturingInput())
 	{
 		player_.Get<PlayingInput>().Dispatch(rmlUiHud_.IsPointerOverUI());
+		const int steps = simClock_.Advance(GetFrameTime());
 		const double simStart = GetTime();
-		sim_.Step(GetFrameTime());
-		renderer_.AdvanceWorldClock(GetFrameTime());
+		for (int i = 0; i < steps; ++i)
+		{
+			sim_.Step(SimClock::StepSeconds());
+		}
 		simMs = (GetTime() - simStart) * 1000.0;
+		renderer_.AdvanceWorldClock(GetFrameTime());
+	}
+	else
+	{
+		simClock_.Reset();
 	}
 
 	engine_.Get<Audio>().ApplySettings(menu_.settings.masterVolume, menu_.settings.musicVolume,
