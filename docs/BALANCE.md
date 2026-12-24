@@ -47,8 +47,14 @@ unit roles and pacing, not faction asymmetry. Stats load from
 | Bootcamp | 2x2 | 350 (trains infantry) |
 | Workshop | 3x3 | 500 (trains vehicles) |
 
-Harvest: 10 iron/s or 8 oil/s per Engineer on a live node. Starting funds:
-1000 iron / 500 oil (both sides, fair rules).
+Harvest: 10 iron/s or 8 oil/s per Engineer on a live node, one Engineer per
+node; a fifth Engineer on a 1v1 map earns no income. Player starting credit:
+800 iron / 400 oil. Setup spend: 510 iron / 140 oil on four demo units and two
+queued units, leaving 290 iron / 260 oil liquid at frame 1. Node amounts:
+200 iron / 150 oil each. 1v1 maps seed 2 iron + 2 oil nodes (400 iron / 300 oil
+total, 4 nodes); `twin_falls_2v2` seeds 6 iron + 8 oil nodes (1,200 iron /
+1,200 oil total, 14 nodes). Each AI commander draws from a separate 2,000 iron
+/ 600 oil setup credit.
 
 Replacement rule: a team replaces lost Engineers only while it holds an
 Operational Depot; without one, unloading (income) and replacement both stop.

@@ -15,6 +15,7 @@
 #include "app/ui/RmlUiMenus.h"
 #include "app/save/SaveGame.h"
 #include "core/ShortcutBindings.h"
+#include "core/SimClock.h"
 #include "core/Simulation.h"
 #include "app/match/Skirmish.h"
 #include "core/Subsystem.h"
@@ -71,6 +72,7 @@ private:
 	MenuState lastOutcomeState_ = MenuState::MainMenu;
 	ConfirmChoice pendingConfirm_ = ConfirmChoice::None; // resolved next frame
 
+	SimClock simClock_;
 	Simulation sim_;
 	MenuScreens menuScreens_;
 	RmlUiMenus rmlUiMenus_;

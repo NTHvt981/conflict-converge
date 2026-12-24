@@ -135,6 +135,9 @@ void RunSkirmishTests()
 	Harness game;
 	CC_CHECK(BuildSkirmish(game.world, cross, AIDifficulty::Hard));
 	CC_CHECK(game.ai.Difficulty() == AIDifficulty::Hard);
+	CC_CHECK(game.resources.iron == 290);
+	CC_CHECK(game.resources.oil == 260);
+	CC_CHECK(game.nodes.Count() == 4);
 	CC_CHECK(TeamHasUnits(game.registry, kPlayerTeam));
 	CC_CHECK(TeamHasUnits(game.registry, kEnemyTeam));
 	CC_CHECK(!game.bootcampQueue.Empty());
@@ -293,6 +296,9 @@ void RunSkirmishTests()
 
 		Harness2v2 ally;
 		CC_CHECK(BuildSkirmish(ally.world, falls, AIDifficulty::Easy));
+		CC_CHECK(ally.resources.iron == 290);
+		CC_CHECK(ally.resources.oil == 260);
+		CC_CHECK(ally.nodes.Count() == 14);
 		CC_CHECK(ally.allyAI.TeamID() == kPlayerTeam);
 		CC_CHECK(ally.enemyAI2.TeamID() == kEnemyTeam);
 		CC_CHECK(ally.allyAI.CombatUnitCount() > 0); // allied guard fielded
