@@ -257,6 +257,7 @@ void RunFullStepPerf()
 	}
 	CC_CHECK(placed == add);
 
+	std::vector<Entity> spawnedIds(static_cast<std::size_t>(add), kInvalidEntity);
 	int badSpawns = 0;
 	for (int k = 0; k < add; ++k)
 	{
@@ -277,14 +278,42 @@ void RunFullStepPerf()
 			++badSpawns;
 			continue;
 		}
-		cc::IVec2 goal{ width - 1 - slot.x, height - 1 - slot.y };
-		goal = NearestFreeFootprintTile(*fx.map, nullptr, goal, unit->footprintWidth,
-										unit->footprintHeight);
-		IssueAttackMoveOrder(
-			*unit, GetOrders(*fx.registry, id), GetMover(*fx.registry, id), *fx.map,
-			cc::ToRaylib(cc::TileToWorld(static_cast<float>(goal.x), static_cast<float>(goal.y))));
+		spawnedIds[static_cast<std::size_t>(k)] = id;
 	}
 	CC_CHECK(badSpawns == 0);
+
+	fx.occ->ReleaseAllUnitFootprints();
+	int reservedUnits = 0;
+	fx.registry->Each<Unit>([&](Entity id, const Unit &unit) {
+		if (unit.health <= 0.0f)
+		{
+			return;
+		}
+		const cc::IVec2 anchor = cc::WorldToTile(cc::ToGlm(unit.position));
+		const int expected = unit.footprintWidth * unit.footprintHeight;
+		const int reserved = fx.occ->ReserveFootprintOwned(
+			anchor, unit.footprintWidth, unit.footprintHeight, id, fx.registry->Generation(id));
+		CC_CHECK(reserved == expected);
+		++reservedUnits;
+	});
+	CC_CHECK(reservedUnits == kTotalUnits);
+
+	for (int k = 0; k < add; ++k)
+	{
+		const Entity id = spawnedIds[static_cast<std::size_t>(k)];
+		Unit *unit = id != kInvalidEntity ? fx.registry->Get<Unit>(id) : nullptr;
+		if (unit == nullptr)
+		{
+			continue;
+		}
+		const cc::IVec2 slot = slots[static_cast<std::size_t>(k)];
+		cc::IVec2 goal{ width - 1 - slot.x, height - 1 - slot.y };
+		goal = NearestFreeFootprintTile(*fx.map, fx.occ, goal, unit->footprintWidth,
+										unit->footprintHeight);
+		IssueAttackMoveOrderFootprint(
+			*unit, MakeOrderContext(*fx.registry, id, *fx.map, fx.occ),
+			cc::ToRaylib(cc::TileToWorld(static_cast<float>(goal.x), static_cast<float>(goal.y))));
+	}
 
 	int unitCount = 0;
 	fx.registry->Each<Unit>([&](Entity, const Unit &) { ++unitCount; });
