@@ -31,6 +31,7 @@
 #include <iterator>
 #include <optional>
 #include <string>
+#include <vector>
 
 namespace
 {
@@ -105,13 +106,49 @@ struct Fixture
 	}
 };
 
-std::string RunDeterminismFixture(const std::string &savePath)
+constexpr int kTargetSteps = 120;
+
+struct DeterminismResult
 {
+	std::string baselineBytes;
+	std::string finalBytes;
+	int steps = 0;
+};
+
+bool ReadFileBytes(const std::string &path, std::string &bytes)
+{
+	std::ifstream in(path, std::ios::binary);
+	if (!in.is_open())
+	{
+		return false;
+	}
+	bytes.assign(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+	return !in.bad();
+}
+
+DeterminismResult RunDeterminismFixture(const std::vector<double> &frameTimes,
+										const std::string &baselinePath,
+										const std::string &finalPath)
+{
+	DeterminismResult result;
 	Fixture fx;
 	TileMap &map = *fx.map;
-	PlaceBuilding(*fx.registry, map, BuildingType::Bootcamp, kPlayerTeam, 2, 2);
+	const Entity bootcamp =
+		PlaceBuilding(*fx.registry, map, BuildingType::Bootcamp, kPlayerTeam, 2, 2);
+	const bool bootcampOk = bootcamp != kInvalidEntity;
+	CC_CHECK(bootcampOk);
+	if (!bootcampOk)
+	{
+		return result;
+	}
 	UpdateBuildingConstruction(*fx.registry, 20.0f);
-	fx.nodes->SpawnNode(map, ResourceKind::Iron, { 10, 10 }, 5000.0f, 60.0f);
+	const bool nodeSpawned =
+		fx.nodes->SpawnNode(map, ResourceKind::Iron, { 10, 10 }, 5000.0f, 60.0f);
+	CC_CHECK(nodeSpawned);
+	if (!nodeSpawned)
+	{
+		return result;
+	}
 
 	struct SpawnSpec
 	{
@@ -128,32 +165,80 @@ std::string RunDeterminismFixture(const std::string &savePath)
 		{ UnitType::RifleInfantry, kEnemyTeam, 15.0f, 8.0f, 2.0f, 3.0f },
 		{ UnitType::LightTank, kEnemyTeam, 14.0f, 7.0f, 2.0f, 3.0f },
 	};
+	int spawned = 0;
 	for (const SpawnSpec &spec : specs)
 	{
 		const Entity id = fx.factory->SpawnPrepaid(
 			spec.type, spec.team,
 			cc::ToRaylib(cc::TileToWorld(spec.tileX, spec.tileY)));
-		if (id == kInvalidEntity)
+		const bool entityOk = id != kInvalidEntity;
+		CC_CHECK(entityOk);
+		if (!entityOk)
 		{
-			continue;
+			return result;
 		}
 		Unit *unit = fx.registry->Get<Unit>(id);
-		if (unit == nullptr)
+		const bool unitOk = unit != nullptr;
+		CC_CHECK(unitOk);
+		if (!unitOk)
 		{
-			continue;
+			return result;
 		}
+		++spawned;
 		IssueAttackMoveOrder(*unit, GetOrders(*fx.registry, id), GetMover(*fx.registry, id), map,
 							 cc::ToRaylib(cc::TileToWorld(spec.goalX, spec.goalY)));
 	}
-
-	constexpr int kSteps = 120;
-	for (int i = 0; i < kSteps; ++i)
+	CC_CHECK(spawned == 4);
+	if (spawned != 4)
 	{
-		fx.sim->Step(SimClock::StepSeconds());
+		return result;
 	}
-	SaveWorld(fx.worldState, savePath);
-	std::ifstream in(savePath, std::ios::binary);
-	return std::string(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+
+	const bool baselineSaved = SaveWorld(fx.worldState, baselinePath);
+	CC_CHECK(baselineSaved);
+	if (!baselineSaved)
+	{
+		return result;
+	}
+	const bool baselineRead = ReadFileBytes(baselinePath, result.baselineBytes);
+	CC_CHECK(baselineRead);
+	if (!baselineRead)
+	{
+		return result;
+	}
+
+	SimClock clock;
+	int totalSteps = 0;
+	bool cadenceOk = true;
+	for (double frameSeconds : frameTimes)
+	{
+		const int steps = clock.Advance(frameSeconds);
+		if (steps < 0 || steps > SimClock::kMaxStepsPerFrame)
+		{
+			cadenceOk = false;
+		}
+		for (int i = 0; i < steps; ++i)
+		{
+			fx.sim->Step(SimClock::StepSeconds());
+		}
+		totalSteps += steps;
+	}
+	CC_CHECK(cadenceOk);
+	if (!cadenceOk)
+	{
+		return result;
+	}
+	result.steps = totalSteps;
+
+	const bool finalSaved = SaveWorld(fx.worldState, finalPath);
+	CC_CHECK(finalSaved);
+	if (!finalSaved)
+	{
+		return result;
+	}
+	const bool finalRead = ReadFileBytes(finalPath, result.finalBytes);
+	CC_CHECK(finalRead);
+	return result;
 }
 
 } // namespace
@@ -233,14 +318,40 @@ void RunSimClockTests()
 	}
 	{
 		const std::filesystem::path dir = std::filesystem::temp_directory_path();
+		const std::string baseA = (dir / "cc_simclock_det_a_base.ccpb").string();
 		const std::string pathA = (dir / "cc_simclock_det_a.ccpb").string();
+		const std::string baseB = (dir / "cc_simclock_det_b_base.ccpb").string();
 		const std::string pathB = (dir / "cc_simclock_det_b.ccpb").string();
-		const std::string bytesA = RunDeterminismFixture(pathA);
-		const std::string bytesB = RunDeterminismFixture(pathB);
-		CC_CHECK(!bytesA.empty());
-		CC_CHECK(bytesA == bytesB);
+		const std::string baseC = (dir / "cc_simclock_det_c_base.ccpb").string();
+		const std::string pathC = (dir / "cc_simclock_det_c.ccpb").string();
+		const std::vector<double> cadenceA(120, 1.0 / 60.0);
+		const std::vector<double> cadenceB(240, 1.0 / 120.0);
+		const std::vector<double> cadenceC(60, 1.0 / 30.0);
+
+		const DeterminismResult resultA = RunDeterminismFixture(cadenceA, baseA, pathA);
+		const DeterminismResult resultB = RunDeterminismFixture(cadenceB, baseB, pathB);
+		const DeterminismResult resultC = RunDeterminismFixture(cadenceC, baseC, pathC);
+
+		CC_CHECK(!resultA.baselineBytes.empty());
+		CC_CHECK(!resultA.finalBytes.empty());
+		CC_CHECK(resultA.steps == kTargetSteps);
+		CC_CHECK(resultA.finalBytes != resultA.baselineBytes);
+		CC_CHECK(!resultB.baselineBytes.empty());
+		CC_CHECK(!resultB.finalBytes.empty());
+		CC_CHECK(resultB.steps == kTargetSteps);
+		CC_CHECK(resultB.finalBytes != resultB.baselineBytes);
+		CC_CHECK(!resultC.baselineBytes.empty());
+		CC_CHECK(!resultC.finalBytes.empty());
+		CC_CHECK(resultC.steps == kTargetSteps);
+		CC_CHECK(resultC.finalBytes != resultC.baselineBytes);
+		CC_CHECK(resultA.finalBytes == resultB.finalBytes);
+		CC_CHECK(resultA.finalBytes == resultC.finalBytes);
+
+		const std::string tempPaths[] = { baseA, pathA, baseB, pathB, baseC, pathC };
 		std::error_code ec;
-		std::filesystem::remove(pathA, ec);
-		std::filesystem::remove(pathB, ec);
+		for (const std::string &path : tempPaths)
+		{
+			std::filesystem::remove(path, ec);
+		}
 	}
 }
