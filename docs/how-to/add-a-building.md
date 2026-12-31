@@ -38,7 +38,7 @@ A Debug build that compiles and passes the test suite.
    | `producerCategory` | which `ProductionQueue` tab a producer serves |
 
 3. **Review the save tripwire.** In
-   `src/game/private/app/save/SaveDecode.cpp`, the
+   `src/game/private/app/save/SaveGame.cpp`, the
    `static_assert(static_cast<int>(BuildingType::Count) == ...)`
    fails on the first build after step 1. Confirm the entry sits at the
    **end** of the enum, then bump the expected count. Appended entries

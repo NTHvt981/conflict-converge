@@ -48,7 +48,7 @@ hotkeys around build and placement flows.
 - `src/game/private/app/RmlUiHud.cpp` — tab switching, per-tab enqueue /
   repeat, building placement entry, ability buttons.
 - `src/game/public/app/data/Art.h` + `private/app/data/Art.cpp` —
-  faction-tinted rally marker (`DrawRallyMarker`); `GameRendererWorld.cpp`
+  faction-tinted rally marker (`DrawRallyMarker`); `GameRenderer.cpp`
   draws it for each selected producer.
 - Tests: `Production` (repeat/park/resume/refund, category binding), `Selection` (type,
    in-rect), `Building` (producers), `Hotkey` (remap contract),

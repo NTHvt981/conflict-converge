@@ -48,7 +48,7 @@ A Debug build that compiles and passes the test suite.
    `sightRange`. A row with `attackPower` 0 is a support unit.
 
 4. **Review the save tripwire.** In
-   `src/game/private/app/save/SaveDecode.cpp`, the
+   `src/game/private/app/save/SaveGame.cpp`, the
    `static_assert(static_cast<int>(UnitType::Count) == ...)` fails on
    the first build after step 1. Confirm the new entry went to the **end**
    of the enum — appended entries keep every existing save's stored

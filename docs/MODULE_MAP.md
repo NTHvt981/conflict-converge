@@ -12,22 +12,20 @@ across subsystems need include edits. `Unit.h` fwd-declares `TileMap`; never inc
 
 ```
 core:    MathUtils, CcAssert, CcPch, Registry, Event, Subsystem, Team
-         Game, Simulation, PlayingInput (+PlayingInputSelect/PlayingInputOrders),
-         GameRenderer (+GameRendererWorld/GameRendererHud), MenuScreens
+         Game, Simulation, PlayingInput, GameRenderer, MenuScreens
 world:   TileMap, Pathfinder, MapFile, FogOfWar
-units:   Unit (+UnitInternal, UnitOrders/UnitCombat/UnitRepair/UnitMovement/
-          UnitTransport TUs), UnitStats, UnitTypeInfo, Locomotor, Combat, UnitFactory,
-          Targeting, Formation (+FormationAssignment), AICommander
+units:   Unit (+UnitInternal), UnitStats, UnitTypeInfo, Locomotor, Combat, UnitFactory,
+          Targeting, Formation, AICommander
           (+AICommanderIntel/AICommanderEconomy/AICommanderTeams), Extensions, UnitCommands
 economy: Building, BuildingTypeInfo, Nodes (+NodeHarvesters), ResourceSystem, Production
 app/ui:  GameCamera, Minimap, Hud, Cursor, Pings, Shake, Vfx, RmlUiHost, RmlUiMenus,
-         (+RmlUiMenusRemap/RmlUiMenusDialogs), RmlUiHud, RmlUiWidgetAdapter, UiWidget,
+         RmlUiHud, RmlUiWidgetAdapter, UiWidget,
          CursorHint, UiIds, RmlRaylibRenderInterface, RmlRaylibSystemInterface, RmlRaylibFileInterface
 app/input: InputManager, Selection, Shortcuts, Hotkeys
-app/save: SaveGame (+SaveEncode/SaveDecode), SaveWire
+app/save: SaveGame, SaveWire
 app/data: Art (+ArtSprites/ArtDraw), SpriteData,
           UnitConfig (+UnitConfigDefaults/UnitConfigParse/UnitConfigEmit/
-          UnitConfigJson/UnitConfigCatalog),
+          UnitConfigJson),
           ConfigError, AIConfig, Audio, InitMode, Log, DataRoot
 app/match: Menu, Skirmish
 ```
@@ -102,9 +100,9 @@ app/match: Menu, Skirmish
   player-only `Load`/`Unload` orders (`CanLoadTarget`/`BoardTransport`/`UnloadTransport`),
   `PumpYieldHandshake` (a mover blocked by a freely idle friendly asks it to step one
   tile aside, then resumes its own path once the tile clears; 3s timeout)
-- `UnitInternal.h` - Helpers shared by the Unit TUs only (`UnitOrders`/`UnitCombat`/
-  `UnitRepair`/`UnitMovement`/`UnitTransport` + `Unit.cpp`): cross-TU targets, turret aim,
-  repair aim, order-queue advance, `UpdateAttackPhases` template. Not general API.
+- `UnitInternal.h` - Shared helper header for `Unit.cpp`, `Combat.cpp`, `Targeting.cpp`,
+  and tests: target validation, turret aim, repair aim, order-queue advance,
+  `UpdateAttackPhases` template. Not general API.
 - `UnitCommands.h` - Selection-batch orders shared by hotkeys, HUD ability
   buttons, and armed right-clicks: stances, halt, auto-retreat/repair toggles,
   attack-move/patrol/repair/heal issue
@@ -203,7 +201,9 @@ app/match: Menu, Skirmish
   per-difficulty params are read through `ActiveAIDifficultyParams` with compiled fallbacks
 - `UnitConfig.h` - Unit-config editor data layer: one `UnitConfig` per
   `data/configs/<type>.json`, load/save/enumerate, all reporting
-  `expected<..., ConfigError>`. The parse/emit/defaults phases are separate
+  `expected<..., ConfigError>`. `UnitConfig.cpp` holds the file loader/writer and
+  the active-config catalog (`LoadAllUnitConfigs`/`ActiveUnitConfig`/
+  `SetActiveUnitConfigs`). The parse/emit/defaults phases are separate
   units, one header + cpp each: `UnitConfigParse` (enum↔name parsing +
   `ParseUnitConfigJson`, unknown keys reject), `UnitConfigEmit`
   (`UnitConfigToJson`), `UnitConfigDefaults` (compiled per-type fallback),
@@ -226,9 +226,10 @@ app/match: Menu, Skirmish
   (twin_falls_2v2: two `1`+`2` markers) auto-arm allyAI/enemyAI2, `data/` postbuild-copied
   beside the exe
 - `SaveGame.h` - Versioned binary save/load (`CCB2` magic, v2, cereal-binary via
-  `SaveWire.h`): `WorldState` bundle, two-phase load, target-index remap, M13 named slots
-  (`SaveSlotPath`). `SaveWire.h` keeps `std::int32_t team`; `SaveEncode`/`SaveDecode`
-  convert to and from `TeamId` at that boundary
+  `SaveWire.h`; encode/decode and validation in `SaveGame.cpp`): `WorldState` bundle,
+  two-phase load, target-index remap, M13 named slots (`SaveSlotPath`). `SaveWire.h`
+  keeps `std::int32_t team`; `SaveGame.cpp` converts to and from `TeamId` at that
+  boundary
 - `Audio.h` - M11 synth-asset SFX + looped music (`data/audio/*.wav` via
   `tools/gen_audio.py`); `Init(InitMode::Headless)` is the headless no-op path
 - `Log.h` - Fatal logging over raylib `TraceLog`: `Init` tees console + file

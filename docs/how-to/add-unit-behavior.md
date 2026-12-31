@@ -20,13 +20,13 @@ A Debug build that compiles and passes the test suite.
 
 | Behavior category | Owning code | Exemplar to imitate |
 |---|---|---|
-| channeled orders (repair, heal) | `src/game/private/units/UnitRepair.cpp` + issue path in `UnitOrders.cpp` | Medic heal: `HealAim`/`CanHealTarget`, `IssueHealOrder` |
+| channeled orders (repair, heal) | `src/game/private/units/Unit.cpp` | Medic heal: `HealAim`/`CanHealTarget`, `IssueHealOrder` |
 | targeting & overkill | `src/game/private/units/Targeting.cpp`, `src/game/private/units/Combat.cpp` | reserved-damage map steering target acquisition |
-| attack timing | `src/game/private/units/UnitCombat.cpp` + `AttackPhase` in `units/Unit.h` combat state | WindUp/Recover phases in the attack driver |
-| movement & pathing | `src/game/private/units/UnitMovement.cpp`, `src/game/public/world/Pathfinder.h` | locomotor-driven path costs and the step toward goal |
-| transport seats | `src/game/private/units/UnitTransport.cpp` | IFV cargo manifest with the boarding gestures |
-| orders & gating | `src/game/private/units/UnitOrders.cpp` | halt + rally semantics in the order driver |
-| selection commands & UI affordances | `src/game/private/units/UnitCommands.cpp` + `src/game/private/core/PlayingInputOrders.cpp` | `ToggleSelectionAutoRepair`, cursor intent |
+| attack timing | `src/game/private/units/Unit.cpp` + `AttackPhase` in `units/Unit.h` combat state | WindUp/Recover phases in the attack driver |
+| movement & pathing | `src/game/private/units/Unit.cpp`, `src/game/public/world/Pathfinder.h` | locomotor-driven path costs and the step toward goal |
+| transport seats | `src/game/private/units/Unit.cpp` | IFV cargo manifest with the boarding gestures |
+| orders & gating | `src/game/private/units/Unit.cpp` | halt + rally semantics in the order driver |
+| selection commands & UI affordances | `src/game/private/units/UnitCommands.cpp` + `src/game/private/core/PlayingInput.cpp` | `ToggleSelectionAutoRepair`, cursor intent |
 | AI usage | `src/game/private/units/AICommanderIntel.cpp` / `AICommanderEconomy.cpp` / `AICommanderTeams.cpp` | `HarassWantsType` in `AICommanderTeams.cpp` + composition filter in `data/configs/ai.json` |
 | production/economy hooks | `src/game/private/economy/Production.cpp`, `Building.cpp` | construction ramp into `Operational` |
 

@@ -139,6 +139,15 @@ src/game/public/units/Unit.cpp
 
 Internal headers such as `UnitInternal.h`, `Extensions.h`, and `SaveWire.h`
 live in `public/` too, so other modules and tests can include them.
+`UnitInternal.h` is the shared helper header for `Unit.cpp`, `Combat.cpp`,
+`Targeting.cpp`, and tests.
+
+### Keep one cpp per header
+
+Every `X.h` has one `X.cpp` (unless it is header-only), and every `X.cpp` has
+one same-name `X.h` in `public/`. All code that implements a class lives in
+its single cpp file: orders, combat, repair, movement, and transport all live
+in `Unit.cpp`; input selection and order dispatch all live in `PlayingInput.cpp`.
 
 ### Mirror the app subfolders
 
@@ -1291,7 +1300,7 @@ float health = 100.0f; // 0..1 fraction of kHealthMax
 ```
 Unit.h.context.md: why Unit owns Mover by value, why the
 member order freezes the save layout, and how the
-UnitOrders/UnitCombat split maps to files.
+order, combat, repair, and movement sections map to Unit.cpp.
 ```
 
 **❌ Don't**
@@ -1522,7 +1531,7 @@ docs/features/README.md -> "- [orders-and-queueing](orders-and-queueing.md) - ..
 
 **❌ Don't**
 ```
-src/game/private/units/UnitOrders.cpp  // the only description of the feature
+src/game/private/units/Unit.cpp  // the only description of the feature
 ```
 
 ### Describe current behavior in live docs

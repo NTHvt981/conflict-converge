@@ -34,7 +34,7 @@ first smoke playtest decision `retune`).
   `CursorHintEntry`, `Bind`/`SetText`/`Update`.
 - `src/game/private/app/ui/RmlUiMenus.cpp` — bind in `Init`, per-frame
   `Update` in `Draw` (gate: setup state, no confirm modal).
-- `src/game/private/app/ui/RmlUiMenusDialogs.cpp` — `RefreshSetup` sets the
+- `src/game/private/app/ui/RmlUiMenus.cpp` — `RefreshSetup` sets the
   `BtnStart` entry text from `CanStart()`.
 - `data/ui/skirmish_setup.rml` — the `#cursor-hint` element
   (`UiIds::CursorHint`); any participating document adds its own.
