@@ -35,10 +35,10 @@ A Debug build that compiles and passes the test suite.
    default, present-but-malformed still fails the load loudly.
 
 3. **New enums validate at decode.** Save the enum as its `int`, then
-   range-check it on decode (`src/game/private/app/save/SaveDecode.cpp`
+   range-check it on decode (`src/game/private/app/save/SaveGame.cpp`
    rejects values outside `0..< Count>`). Appending to an enum keeps
    every existing value's meaning, which is the only compatible move;
-   count tripwire `static_assert`s sit inside `SaveDecode.cpp` and
+   count tripwire `static_assert`s sit inside `SaveGame.cpp` and
    must land in the same commit, raised deliberately once the append
    order is confirmed.
 

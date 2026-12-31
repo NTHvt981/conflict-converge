@@ -25,10 +25,10 @@ native libs.
 
 ## Key files
 
-- `src/game/private/app/SaveWire.h` — save wire structs.
-- `src/game/private/app/SaveGame.cpp` — encode/decode + validation.
-- `src/game/private/app/SpriteData.cpp` — atlas loader.
-- `src/game/private/app/UnitConfig.cpp` — config loader/writer.
+- `src/game/public/app/save/SaveWire.h` — save wire structs.
+- `src/game/private/app/save/SaveGame.cpp` — encode/decode + validation.
+- `src/game/private/app/data/SpriteData.cpp` — atlas loader.
+- `src/game/private/app/data/UnitConfig.cpp` — config loader/writer.
 - `deps/cereal` (v1.3.2, via `libs_deps.json`) — the only serialization
   dependency.
 - Tests: `SaveGame` (round-trip, adversarial, replay), `SpriteData`
